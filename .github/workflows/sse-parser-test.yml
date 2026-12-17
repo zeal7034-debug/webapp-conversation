@@ -7,6 +7,8 @@ on:
     paths:
       - "app/api/utils/sse-parser.ts"
       - "app/api/utils/sse-parser.test.ts"
+      - "app/api/utils/dify-stream-inspector.ts"
+      - "app/api/utils/dify-stream-inspector.test.ts"
       - "package.json"
       - "pnpm-lock.yaml"
       - ".github/workflows/sse-parser-test.yml"
