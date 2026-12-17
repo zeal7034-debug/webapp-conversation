@@ -1,50 +1,51 @@
-import { describe, expect, it } from "vitest";
+import assert from "node:assert/strict";
+import test from "node:test";
 import { flushSseBuffer, parseSseChunk } from "./sse-parser";
 
-describe("Dify SSE frame parser", () => {
-  it("buffers partial JSON until the frame separator arrives", () => {
-    const first = parseSseChunk("", 'event: message\ndata: {"event":"message","answer":"hel');
-    expect(first.frames).toHaveLength(0);
+test("buffers partial JSON until the frame separator arrives", () => {
+  const first = parseSseChunk("", 'event: message\ndata: {"event":"message","answer":"hel');
+  assert.equal(first.frames.length, 0);
 
-    const second = parseSseChunk(first.remainder, 'lo"}\n\n');
-    expect(second.frames).toEqual([
-      { event: "message", data: '{"event":"message","answer":"hello"}' },
-    ]);
-    expect(second.remainder).toBe("");
-  });
+  const second = parseSseChunk(first.remainder, 'lo"}\n\n');
+  assert.deepEqual(second.frames, [
+    { event: "message", data: '{"event":"message","answer":"hello"}' },
+  ]);
+  assert.equal(second.remainder, "");
+});
 
-  it("joins multiple data lines and accepts CRLF", () => {
-    const result = parseSseChunk("", "event: custom\r\ndata: line one\r\ndata: line two\r\n\r\n");
-    expect(result.frames).toEqual([
-      { event: "custom", data: "line one\nline two" },
-    ]);
-  });
+test("joins multiple data lines and accepts CRLF", () => {
+  const result = parseSseChunk("", "event: custom\r\ndata: line one\r\ndata: line two\r\n\r\n");
+  assert.deepEqual(result.frames, [
+    { event: "custom", data: "line one\nline two" },
+  ]);
+});
 
-  it("does not split a CRLF delimiter across network chunks", () => {
-    const first = parseSseChunk("", "event: message\ndata: {\\"event\\":\\"message\\"}\r");
-    expect(first.frames).toHaveLength(0);
-    expect(first.remainder).toBe("event: message\ndata: {\\"event\\":\\"message\\"}\r");
+test("does not split a CRLF delimiter across network chunks", () => {
+  const first = parseSseChunk("", 'event: message\ndata: {"event":"message"}\r');
+  assert.equal(first.frames.length, 0);
+  assert.equal(first.remainder, 'event: message\ndata: {"event":"message"}\r');
 
-    const second = parseSseChunk(first.remainder, "\n\nevent: message_end\ndata: {\\"event\\":\\"message_end\\"}\n\n");
-    expect(second.frames).toEqual([
-      { event: "message", data: "{\\"event\\":\\"message\\"}" },
-      { event: "message_end", data: "{\\"event\\":\\"message_end\\"}" },
-    ]);
-    expect(second.remainder).toBe("");
-  });
+  const second = parseSseChunk(first.remainder, '\n\nevent: message_end\ndata: {"event":"message_end"}\n\n');
+  assert.deepEqual(second.frames, [
+    { event: "message", data: '{"event":"message"}' },
+    { event: "message_end", data: '{"event":"message_end"}' },
+  ]);
+  assert.equal(second.remainder, "");
+});
 
-  it("ignores comment and ping-only frames", () => {
-    const result = parseSseChunk("", ": keepalive\n\nevent: ping\n\n");
-    expect(result.frames).toHaveLength(0);
-  });
+test("ignores comment and ping-only frames", () => {
+  const result = parseSseChunk("", ": keepalive\n\nevent: ping\n\n");
+  assert.equal(result.frames.length, 0);
+});
 
-  it("parses id and numeric retry fields", () => {
-    const result = parseSseChunk("", "id: 42\nretry: 1500\ndata: ok\n\n");
-    expect(result.frames).toEqual([{ id: "42", retry: 1500, data: "ok" }]);
-  });
+test("parses id and numeric retry fields", () => {
+  const result = parseSseChunk("", "id: 42\nretry: 1500\ndata: ok\n\n");
+  assert.deepEqual(result.frames, [{ id: "42", retry: 1500, data: "ok" }]);
+});
 
-  it("flushes a final frame without a trailing blank line", () => {
-    expect(flushSseBuffer('event: message_end\ndata: {"event":"message_end"}'))
-      .toEqual({ event: "message_end", data: '{"event":"message_end"}' });
-  });
+test("flushes a final frame without a trailing blank line", () => {
+  assert.deepEqual(
+    flushSseBuffer('event: message_end\ndata: {"event":"message_end"}'),
+    { event: "message_end", data: '{"event":"message_end"}' },
+  );
 });
