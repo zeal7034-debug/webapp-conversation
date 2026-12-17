@@ -9,6 +9,7 @@ on:
       - "app/api/utils/sse-parser.test.ts"
       - "app/api/utils/dify-stream-inspector.ts"
       - "app/api/utils/dify-stream-inspector.test.ts"
+      - "app/api/chat-messages/route.ts"
       - "package.json"
       - "pnpm-lock.yaml"
       - ".github/workflows/sse-parser-test.yml"
