@@ -22,7 +22,7 @@ function parseFrame(rawFrame: string): ParsedSseFrame | null {
   const frame: ParsedSseFrame = {};
   const dataLines: string[] = [];
 
-  for ( (const line of rawFrame.split(/\r?\n/)) ) {
+  for (const line of rawFrame.split(/\r?\n/)) {
     if (!line || line.startsWith(":"))
       continue;
 
@@ -45,7 +45,11 @@ function parseFrame(rawFrame: string): ParsedSseFrame | null {
   if (dataLines.length)
     frame.data = dataLines.join("\n");
 
-  // Ignore comment-only, ping-only, and otherwise empty frames.
+  // Dify may emit event-only ping frames; they carry no application data.
+  if (frame.event === "ping" && frame.data === undefined)
+    return null;
+
+  // Ignore comment-only and otherwise empty frames.
   return Object.keys(frame).length ? frame : null;
 }
 
