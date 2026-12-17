@@ -1,3 +1,5 @@
+import { createLineSessionCookie } from "../session";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -12,8 +14,9 @@ export async function POST(request: Request): Promise<Response> {
   const channelId = process.env.LINE_LOGIN_CHANNEL_ID;
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const sessionSecret = process.env.LINE_SESSION_SECRET;
 
-  if (!channelId || !supabaseUrl || !serviceRoleKey) {
+  if (!channelId || !supabaseUrl || !serviceRoleKey || !sessionSecret) {
     return Response.json({ error: "LINE login integration is not configured." }, { status: 503 });
   }
 
@@ -72,7 +75,10 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ error: "Could not save verified LINE customer." }, { status: 502 });
     }
 
-    return Response.json({ success: true }, { status: 200 });
+    const response = Response.json({ success: true }, { status: 200 });
+    response.headers.append("Set-Cookie", createLineSessionCookie(verified.sub, sessionSecret));
+    response.headers.set("Cache-Control", "no-store");
+    return response;
   } catch {
     return Response.json({ error: "LINE login verification request failed." }, { status: 502 });
   }
