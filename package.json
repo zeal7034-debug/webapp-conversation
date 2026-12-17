@@ -11,7 +11,7 @@
     "eslint-fix": "eslint . --fix",
     "lint-staged": "lint-staged",
     "prepare": "husky",
-    "test:sse": "tsx --test app/api/utils/sse-parser.test.ts"
+    "test:sse": "tsx --test app/api/utils/*.test.ts"
   },
   "dependencies": {
     "@floating-ui/react": "^0.26.25",
