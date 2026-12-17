@@ -49,3 +49,5 @@ test("flushes a final frame without a trailing blank line", () => {
     { event: "message_end", data: '{"event":"message_end"}' },
   );
 });
+
+// CI trigger: run the isolated SSE parser test suite on this branch.
