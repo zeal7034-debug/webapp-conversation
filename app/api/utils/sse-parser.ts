@@ -59,9 +59,15 @@ function parseFrame(rawFrame: string): ParsedSseFrame | null {
  */
 export function parseSseChunk(buffer: string, chunk: string): SseParseResult {
   const combined = buffer + chunk;
-  const normalized = combined.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  const parts = normalized.split("\n\n");
-  const remainder = parts.pop() ?? "";
+
+  // A CR at the end of a network chunk may be the first half of CRLF.
+  // Hold it until the next chunk so the CRLF pair is not mistaken for
+  // two independent line endings.
+  const hasTrailingCr = combined.endsWith("\\r");
+  const processable = hasTrailingCr ? combined.slice(0, -1) : combined;
+  const normalized = processable.replace(/\\r\\n/g, "\\n").replace(/\\r/g, "\\n");
+  const parts = normalized.split("\\n\\n");
+  const remainder = (parts.pop() ?? "") + (hasTrailingCr ? "\\r" : "");
   const frames = parts
     .map(parseFrame)
     .filter((frame): frame is ParsedSseFrame => frame !== null);
