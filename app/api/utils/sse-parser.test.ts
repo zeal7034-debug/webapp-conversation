@@ -20,6 +20,19 @@ describe("Dify SSE frame parser", () => {
     ]);
   });
 
+  it("does not split a CRLF delimiter across network chunks", () => {
+    const first = parseSseChunk("", "event: message\ndata: {\\"event\\":\\"message\\"}\r");
+    expect(first.frames).toHaveLength(0);
+    expect(first.remainder).toBe("event: message\ndata: {\\"event\\":\\"message\\"}\r");
+
+    const second = parseSseChunk(first.remainder, "\n\nevent: message_end\ndata: {\\"event\\":\\"message_end\\"}\n\n");
+    expect(second.frames).toEqual([
+      { event: "message", data: "{\\"event\\":\\"message\\"}" },
+      { event: "message_end", data: "{\\"event\\":\\"message_end\\"}" },
+    ]);
+    expect(second.remainder).toBe("");
+  });
+
   it("ignores comment and ping-only frames", () => {
     const result = parseSseChunk("", ": keepalive\n\nevent: ping\n\n");
     expect(result.frames).toHaveLength(0);
