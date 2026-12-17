@@ -1,9 +1,6 @@
 /**
  * Incremental Server-Sent Events parser for Dify's streaming API.
- *
- * This helper is intentionally not wired into the chat route yet. It provides
- * standards-aware frame parsing for a later server-side, allowlisted inspector.
- * Callers must not log or persist complete Dify event payloads.
+ * This helper is not yet wired into the chat route.
  */
 
 export type ParsedSseFrame = {
