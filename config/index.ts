@@ -1,9 +1,11 @@
 import type { AppInfo } from '@/types/app'
-export const APP_ID = `${process.env.NEXT_PUBLIC_APP_ID}`
-export const API_KEY =`${process.env.APP_KEY}`
-export const API_URL = `${process.env.NEXT_PUBLIC_API_URL}`
+
+export const APP_ID = process.env.NEXT_PUBLIC_APP_ID ?? ''
+export const API_KEY = process.env.APP_KEY ?? ''
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
+
 export const APP_INFO: AppInfo = {
- title: '月の書架 ☆ セラ',
+  title: '月の書架 ☆ セラ',
   description: '',
   copyright: '',
   privacy_policy: '',
