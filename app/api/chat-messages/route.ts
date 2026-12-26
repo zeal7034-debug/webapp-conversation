@@ -28,10 +28,16 @@ export async function POST(request: NextRequest) {
         return
 
       const node = data as Record<string, unknown>
+      const outputs = node.outputs
+      const outputKeys = outputs && typeof outputs === 'object' && !Array.isArray(outputs)
+        ? Object.keys(outputs as Record<string, unknown>).sort()
+        : []
+
       console.info('[Dify node finished]', {
         node_id: typeof node.node_id === 'string' ? node.node_id : undefined,
         node_type: typeof node.node_type === 'string' ? node.node_type : undefined,
         status: typeof node.status === 'string' ? node.status : undefined,
+        output_keys: outputKeys,
       })
     })
     return new Response(inspected)
